@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "HubConfig": {
+      "title": "HubConfig",
+      "description": "Configuration and live telemetry state for the user's Nexa Home Hub across all 7 workspaces.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "hubName": { "type": "string" },
+        "piBaseUrl": { "type": "string" },
+        "hubAuthToken": { "type": "string" },
+        "hubOnline": { "type": "boolean" },
+        "cameraPan": { "type": "integer" },
+        "cameraTilt": { "type": "integer" },
+        "autoTrackWifi": { "type": "boolean" },
+        "wifiMotionDetected": { "type": "boolean" },
+        "wifiMotionAngle": { "type": "integer" },
+        "wifiMotionDistanceM": { "type": "number" },
+        "sentryMode": { "type": "string", "enum": ["DISARMED", "HOME", "AWAY"] },
+        "screenMessage": { "type": "string" },
+        "screenMode": { "type": "string", "enum": ["CLOCK_WEATHER", "DASHBOARD", "MESSAGE", "CAMERA_PREVIEW"] },
+        "screenBrightness": { "type": "integer" },
+        "speakerVolume": { "type": "integer" },
+        "micMuted": { "type": "boolean" },
+        "activeScene": { "type": "string", "enum": ["HOME", "AWAY", "SLEEP", "ECO"] },
+        "lightsOn": { "type": "boolean" },
+        "fanLevel": { "type": "integer" },
+        "cameraSource": { "type": "string" },
+        "cameraActive": { "type": "boolean" },
+        "servoMode": { "type": "string" },
+        "faceFollow": { "type": "boolean" },
+        "handGestures": { "type": "boolean" },
+        "invertPan": { "type": "boolean" },
+        "invertTilt": { "type": "boolean" },
+        "micInputDevice": { "type": "string" },
+        "micActive": { "type": "boolean" },
+        "micGain": { "type": "integer" },
+        "wakeWordEnabled": { "type": "boolean" },
+        "speakerMuted": { "type": "boolean" },
+        "musicFolderLabel": { "type": "string" },
+        "mediaPlaying": { "type": "boolean" },
+        "ledColorHex": { "type": "string" },
+        "ledPreset": { "type": "string" },
+        "ledBrightness": { "type": "integer" },
+        "computeAccelerator": { "type": "string" },
+        "autoAqiRules": { "type": "boolean" },
+        "visionModelRunning": { "type": "boolean" },
+        "visionModelName": { "type": "string" },
+        "autoOpenBinOnDetect": { "type": "boolean" },
+        "wasteLogFolderLabel": { "type": "string" },
+        "cpuLoadPct": { "type": "integer" },
+        "ramUsedGb": { "type": "number" },
+        "vramUsedGb": { "type": "number" },
+        "mqttHost": { "type": "string" },
+        "mqttPort": { "type": "integer" },
+        "httpBridgePort": { "type": "integer" },
+        "esp32CameraUrl": { "type": "string" },
+        "ollamaUrl": { "type": "string" },
+        "ollamaModel": { "type": "string" },
+        "localApiPort": { "type": "integer" },
+        "allowLanAccess": { "type": "boolean" },
+        "wakeWordPhrase": { "type": "string" },
+        "wakeWordSensitivity": { "type": "integer" },
+        "voiceLanguage": { "type": "string" },
+        "voiceSpeechRate": { "type": "number" },
+        "voicePitch": { "type": "number" },
+        "voiceAutoSpeak": { "type": "boolean" },
+        "voiceContinuousMode": { "type": "boolean" },
+        "voiceResponseStyle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "hubName", "piBaseUrl", "hubAuthToken", "hubOnline",
+        "cameraPan", "cameraTilt", "autoTrackWifi", "wifiMotionDetected",
+        "wifiMotionAngle", "wifiMotionDistanceM", "sentryMode", "screenMessage",
+        "screenMode", "screenBrightness", "speakerVolume", "micMuted", "activeScene",
+        "lightsOn", "fanLevel", "cameraSource", "cameraActive", "servoMode",
+        "faceFollow", "handGestures", "invertPan", "invertTilt",
+        "micInputDevice", "micActive", "micGain", "wakeWordEnabled", "speakerMuted",
+        "musicFolderLabel", "mediaPlaying", "ledColorHex", "ledPreset", "ledBrightness",
+        "computeAccelerator", "autoAqiRules", "visionModelRunning", "visionModelName",
+        "autoOpenBinOnDetect", "wasteLogFolderLabel", "cpuLoadPct", "ramUsedGb",
+        "vramUsedGb", "mqttHost", "mqttPort", "httpBridgePort", "esp32CameraUrl",
+        "ollamaUrl", "ollamaModel", "localApiPort", "allowLanAccess",
+        "wakeWordPhrase", "wakeWordSensitivity", "voiceLanguage", "voiceSpeechRate",
+        "voicePitch", "voiceAutoSpeak", "voiceContinuousMode", "voiceResponseStyle",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SmartDevice": {
+      "title": "SmartDevice",
+      "description": "Connected hardware gadget (Hub ESP32-S3, Smart Bin ESP32, Air Purifier ESP32, Arduino Uno, Raspberry Pi 8 GB, or custom ESP32).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "room": { "type": "string" },
+        "deviceType": { "type": "string", "enum": ["PI_ESP32_HUB", "HUB_ESP32_S3", "WASTE_BIN", "AIR_PURIFIER", "ARDUINO_UNO", "RASPBERRY_PI", "CUSTOM_ESP32"] },
+        "espNodeIp": { "type": "string" },
+        "online": { "type": "boolean" },
+        "powerOn": { "type": "boolean" },
+        "activated": { "type": "boolean" },
+        "batteryPct": { "type": "integer" },
+        "charging": { "type": "boolean" },
+        "volumeLevel": { "type": "integer" },
+        "supportsAudio": { "type": "boolean" },
+        "mode": { "type": "string" },
+        "fanSpeed": { "type": "integer" },
+        "uvSterilizer": { "type": "boolean" },
+        "aqi": { "type": "integer" },
+        "pm25": { "type": "integer" },
+        "vocIndex": { "type": "integer" },
+        "filterHealth": { "type": "integer" },
+        "temperatureC": { "type": "number" },
+        "humidityPct": { "type": "integer" },
+        "organicFill": { "type": "integer" },
+        "recyclableFill": { "type": "integer" },
+        "hazardousFill": { "type": "integer" },
+        "lidOpen": { "type": "boolean" },
+        "lastSortedCategory": { "type": "string" },
+        "odorAlert": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "room", "deviceType", "espNodeIp", "online",
+        "powerOn", "activated", "batteryPct", "charging", "volumeLevel", "supportsAudio",
+        "mode", "fanSpeed", "uvSterilizer", "aqi", "pm25", "vocIndex", "filterHealth",
+        "temperatureC", "humidityPct", "organicFill", "recyclableFill", "hazardousFill",
+        "lidOpen", "lastSortedCategory", "odorAlert", "createdAt", "updatedAt"
+      ]
+    },
+    "AlarmEntry": {
+      "title": "AlarmEntry",
+      "description": "Local alarm schedule managed via Voice, Audio & Media.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timeHm": { "type": "string" },
+        "label": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "timeHm", "label", "enabled", "createdAt", "updatedAt"]
+    },
+    "AnomalyEvent": {
+      "title": "AnomalyEvent",
+      "description": "Security surveillance, fire, or sensor anomaly logged by Nexa Home.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["WIFI_INTRUSION", "AIR_HAZARD", "BIN_ALERT", "FIRE_ALERT", "SYSTEM"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "sourceDevice": { "type": "string" },
+        "azimuthDeg": { "type": "integer" },
+        "aiSummary": { "type": "string" },
+        "actionTaken": { "type": "string" },
+        "acknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "description", "category", "severity",
+        "sourceDevice", "azimuthDeg", "aiSummary", "actionTaken", "acknowledged",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AiLogEntry": {
+      "title": "AiLogEntry",
+      "description": "Persisted Nexa AI assistant prompt, response, and executed smart home action summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "prompt": { "type": "string" },
+        "reply": { "type": "string" },
+        "actionSummary": { "type": "string" },
+        "voiceInput": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "prompt", "reply", "actionSummary", "voiceInput", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/hubConfig/{configId}": {
+      "schema": { "$ref": "HubConfig" },
+      "description": "Primary Nexa Hub configuration and workspace state."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "SmartDevice" },
+      "description": "Connected ESP32, Arduino Uno, and Raspberry Pi nodes."
+    },
+    "/users/{userId}/alarms/{alarmId}": {
+      "schema": { "$ref": "AlarmEntry" },
+      "description": "User alarms for the Nexa Hub speaker."
+    },
+    "/users/{userId}/anomalies/{anomalyId}": {
+      "schema": { "$ref": "AnomalyEvent" },
+      "description": "Fire, security, Wi-Fi radar, and environmental incident history."
+    },
+    "/users/{userId}/aiLogs/{logId}": {
+      "schema": { "$ref": "AiLogEntry" },
+      "description": "Nexa AI assistant interaction history."
+    }
+  }
+}

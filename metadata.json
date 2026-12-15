@@ -1,0 +1,6 @@
+{
+  "name": "Nexa Home",
+  "description": "Smart home ecosystem controller for Raspberry Pi Hub, ESP32 AI Waste Bin, Smart Air Purifier, Wi-Fi motion radar pan-tilt camera, and Nexa AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,348 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHubCore(data, userId) {
+      return data.userId == userId &&
+             data.hubName is string && data.hubName.size() >= 1 && data.hubName.size() <= 40 &&
+             data.piBaseUrl is string && data.piBaseUrl.size() <= 200 &&
+             data.hubAuthToken is string && data.hubAuthToken.size() <= 128 &&
+             data.hubOnline is bool &&
+             data.cameraPan is int && data.cameraPan >= -180 && data.cameraPan <= 180 &&
+             data.cameraTilt is int && data.cameraTilt >= -45 && data.cameraTilt <= 180 &&
+             data.autoTrackWifi is bool &&
+             data.wifiMotionDetected is bool &&
+             data.wifiMotionAngle is int && data.wifiMotionAngle >= 0 && data.wifiMotionAngle <= 359 &&
+             data.wifiMotionDistanceM is number && data.wifiMotionDistanceM >= 0 && data.wifiMotionDistanceM <= 30 &&
+             data.sentryMode in ['DISARMED', 'HOME', 'AWAY'] &&
+             data.screenMessage is string && data.screenMessage.size() <= 160 &&
+             data.screenMode in ['CLOCK_WEATHER', 'DASHBOARD', 'MESSAGE', 'CAMERA_PREVIEW'] &&
+             data.screenBrightness is int && data.screenBrightness >= 0 && data.screenBrightness <= 100 &&
+             data.speakerVolume is int && data.speakerVolume >= 0 && data.speakerVolume <= 100 &&
+             data.micMuted is bool &&
+             data.activeScene in ['HOME', 'AWAY', 'SLEEP', 'ECO'] &&
+             data.lightsOn is bool &&
+             data.fanLevel is int && data.fanLevel >= 0 && data.fanLevel <= 3;
+    }
+
+    function isValidHubVisionAudio(data) {
+      return data.cameraSource is string && data.cameraSource.size() <= 40 &&
+             data.cameraActive is bool &&
+             data.servoMode is string && data.servoMode.size() <= 30 &&
+             data.faceFollow is bool &&
+             data.handGestures is bool &&
+             data.invertPan is bool &&
+             data.invertTilt is bool &&
+             data.micInputDevice is string && data.micInputDevice.size() <= 60 &&
+             data.micActive is bool &&
+             data.micGain is int && data.micGain >= 0 && data.micGain <= 100 &&
+             data.wakeWordEnabled is bool &&
+             data.speakerMuted is bool &&
+             data.musicFolderLabel is string && data.musicFolderLabel.size() <= 160 &&
+             data.mediaPlaying is bool;
+    }
+
+    function isValidHubStudioDiag(data) {
+      return data.ledColorHex is string && data.ledColorHex.size() <= 16 &&
+             data.ledPreset is string && data.ledPreset.size() <= 30 &&
+             data.ledBrightness is int && data.ledBrightness >= 0 && data.ledBrightness <= 100 &&
+             data.computeAccelerator is string && data.computeAccelerator.size() <= 20 &&
+             data.autoAqiRules is bool &&
+             data.visionModelRunning is bool &&
+             data.visionModelName is string && data.visionModelName.size() <= 60 &&
+             data.autoOpenBinOnDetect is bool &&
+             data.wasteLogFolderLabel is string && data.wasteLogFolderLabel.size() <= 160 &&
+             data.cpuLoadPct is int && data.cpuLoadPct >= 0 && data.cpuLoadPct <= 100 &&
+             data.ramUsedGb is number && data.ramUsedGb >= 0 && data.ramUsedGb <= 64 &&
+             data.vramUsedGb is number && data.vramUsedGb >= 0 && data.vramUsedGb <= 64 &&
+             data.mqttHost is string && data.mqttHost.size() <= 120 &&
+             data.mqttPort is int && data.mqttPort >= 1 && data.mqttPort <= 65535 &&
+             data.httpBridgePort is int && data.httpBridgePort >= 1 && data.httpBridgePort <= 65535 &&
+             data.esp32CameraUrl is string && data.esp32CameraUrl.size() <= 200 &&
+             data.ollamaUrl is string && data.ollamaUrl.size() <= 200 &&
+             data.ollamaModel is string && data.ollamaModel.size() <= 60 &&
+             data.localApiPort is int && data.localApiPort >= 1 && data.localApiPort <= 65535 &&
+             data.allowLanAccess is bool;
+    }
+
+    function isValidHubVoicePrefs(data) {
+      return data.wakeWordPhrase is string && data.wakeWordPhrase.size() <= 40 &&
+             data.wakeWordSensitivity is int && data.wakeWordSensitivity >= 0 && data.wakeWordSensitivity <= 100 &&
+             data.voiceLanguage is string && data.voiceLanguage.size() <= 16 &&
+             data.voiceSpeechRate is number && data.voiceSpeechRate >= 0.5 && data.voiceSpeechRate <= 2.0 &&
+             data.voicePitch is number && data.voicePitch >= 0.5 && data.voicePitch <= 2.0 &&
+             data.voiceAutoSpeak is bool &&
+             data.voiceContinuousMode is bool &&
+             data.voiceResponseStyle is string && data.voiceResponseStyle.size() <= 30;
+    }
+
+    function isValidHubConfig(data, userId) {
+      return isValidHubCore(data, userId) &&
+             isValidHubVisionAudio(data) &&
+             isValidHubStudioDiag(data) &&
+             isValidHubVoicePrefs(data);
+    }
+
+    function isValidDevice(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.room is string && data.room.size() >= 1 && data.room.size() <= 40 &&
+             data.deviceType in ['PI_ESP32_HUB', 'HUB_ESP32_S3', 'WASTE_BIN', 'AIR_PURIFIER', 'ARDUINO_UNO', 'RASPBERRY_PI', 'CUSTOM_ESP32'] &&
+             data.espNodeIp is string && data.espNodeIp.size() <= 64 &&
+             data.online is bool &&
+             data.powerOn is bool &&
+             data.activated is bool &&
+             data.batteryPct is int && data.batteryPct >= 0 && data.batteryPct <= 100 &&
+             data.charging is bool &&
+             data.volumeLevel is int && data.volumeLevel >= 0 && data.volumeLevel <= 100 &&
+             data.supportsAudio is bool &&
+             data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 30 &&
+             data.fanSpeed is int && data.fanSpeed >= 0 && data.fanSpeed <= 100 &&
+             data.uvSterilizer is bool &&
+             data.aqi is int && data.aqi >= 0 && data.aqi <= 500 &&
+             data.pm25 is int && data.pm25 >= 0 && data.pm25 <= 1000 &&
+             data.vocIndex is int && data.vocIndex >= 0 && data.vocIndex <= 500 &&
+             data.filterHealth is int && data.filterHealth >= 0 && data.filterHealth <= 100 &&
+             data.temperatureC is number && data.temperatureC >= -20 && data.temperatureC <= 80 &&
+             data.humidityPct is int && data.humidityPct >= 0 && data.humidityPct <= 100 &&
+             data.organicFill is int && data.organicFill >= 0 && data.organicFill <= 100 &&
+             data.recyclableFill is int && data.recyclableFill >= 0 && data.recyclableFill <= 100 &&
+             data.hazardousFill is int && data.hazardousFill >= 0 && data.hazardousFill <= 100 &&
+             data.lidOpen is bool &&
+             data.lastSortedCategory is string && data.lastSortedCategory.size() <= 40 &&
+             data.odorAlert is bool;
+    }
+
+    function isValidAlarm(data, userId) {
+      return data.userId == userId &&
+             data.timeHm is string && data.timeHm.size() >= 4 && data.timeHm.size() <= 8 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 60 &&
+             data.enabled is bool;
+    }
+
+    function isValidAnomaly(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 400 &&
+             data.category in ['WIFI_INTRUSION', 'AIR_HAZARD', 'BIN_ALERT', 'FIRE_ALERT', 'SYSTEM'] &&
+             data.severity in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] &&
+             data.sourceDevice is string && data.sourceDevice.size() >= 1 && data.sourceDevice.size() <= 60 &&
+             data.azimuthDeg is int && data.azimuthDeg >= 0 && data.azimuthDeg <= 359 &&
+             data.aiSummary is string && data.aiSummary.size() <= 500 &&
+             data.actionTaken is string && data.actionTaken.size() <= 200 &&
+             data.acknowledged is bool;
+    }
+
+    function isValidAiLog(data, userId) {
+      return data.userId == userId &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 500 &&
+             data.reply is string && data.reply.size() >= 1 && data.reply.size() <= 2000 &&
+             data.actionSummary is string && data.actionSummary.size() <= 200 &&
+             data.voiceInput is bool;
+    }
+
+    match /users/{userId}/hubConfig/{configId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(configId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'hubName', 'piBaseUrl', 'hubAuthToken', 'hubOnline',
+                         'cameraPan', 'cameraTilt', 'autoTrackWifi', 'wifiMotionDetected',
+                         'wifiMotionAngle', 'wifiMotionDistanceM', 'sentryMode', 'screenMessage',
+                         'screenMode', 'screenBrightness', 'speakerVolume', 'micMuted', 'activeScene',
+                         'lightsOn', 'fanLevel', 'cameraSource', 'cameraActive', 'servoMode',
+                         'faceFollow', 'handGestures', 'invertPan', 'invertTilt',
+                         'micInputDevice', 'micActive', 'micGain', 'wakeWordEnabled', 'speakerMuted',
+                         'musicFolderLabel', 'mediaPlaying', 'ledColorHex', 'ledPreset', 'ledBrightness',
+                         'computeAccelerator', 'autoAqiRules', 'visionModelRunning', 'visionModelName',
+                         'autoOpenBinOnDetect', 'wasteLogFolderLabel', 'cpuLoadPct', 'ramUsedGb',
+                         'vramUsedGb', 'mqttHost', 'mqttPort', 'httpBridgePort', 'esp32CameraUrl',
+                         'ollamaUrl', 'ollamaModel', 'localApiPort', 'allowLanAccess',
+                         'wakeWordPhrase', 'wakeWordSensitivity', 'voiceLanguage', 'voiceSpeechRate',
+                         'voicePitch', 'voiceAutoSpeak', 'voiceContinuousMode', 'voiceResponseStyle',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidHubConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       isValidHubConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'hubName', 'piBaseUrl', 'hubAuthToken', 'hubOnline',
+                         'cameraPan', 'cameraTilt', 'autoTrackWifi', 'wifiMotionDetected',
+                         'wifiMotionAngle', 'wifiMotionDistanceM', 'sentryMode', 'screenMessage',
+                         'screenMode', 'screenBrightness', 'speakerVolume', 'micMuted', 'activeScene',
+                         'lightsOn', 'fanLevel', 'cameraSource', 'cameraActive', 'servoMode',
+                         'faceFollow', 'handGestures', 'invertPan', 'invertTilt',
+                         'micInputDevice', 'micActive', 'micGain', 'wakeWordEnabled', 'speakerMuted',
+                         'musicFolderLabel', 'mediaPlaying', 'ledColorHex', 'ledPreset', 'ledBrightness',
+                         'computeAccelerator', 'autoAqiRules', 'visionModelRunning', 'visionModelName',
+                         'autoOpenBinOnDetect', 'wasteLogFolderLabel', 'cpuLoadPct', 'ramUsedGb',
+                         'vramUsedGb', 'mqttHost', 'mqttPort', 'httpBridgePort', 'esp32CameraUrl',
+                         'ollamaUrl', 'ollamaModel', 'localApiPort', 'allowLanAccess',
+                         'wakeWordPhrase', 'wakeWordSensitivity', 'voiceLanguage', 'voiceSpeechRate',
+                         'voicePitch', 'voiceAutoSpeak', 'voiceContinuousMode', 'voiceResponseStyle',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(configId);
+    }
+
+    match /users/{userId}/devices/{deviceId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(deviceId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'room', 'deviceType', 'espNodeIp', 'online',
+                         'powerOn', 'activated', 'batteryPct', 'charging', 'volumeLevel', 'supportsAudio',
+                         'mode', 'fanSpeed', 'uvSterilizer', 'aqi', 'pm25', 'vocIndex', 'filterHealth',
+                         'temperatureC', 'humidityPct', 'organicFill', 'recyclableFill', 'hazardousFill',
+                         'lidOpen', 'lastSortedCategory', 'odorAlert', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'room', 'deviceType', 'espNodeIp', 'online',
+                         'powerOn', 'activated', 'batteryPct', 'charging', 'volumeLevel', 'supportsAudio',
+                         'mode', 'fanSpeed', 'uvSterilizer', 'aqi', 'pm25', 'vocIndex', 'filterHealth',
+                         'temperatureC', 'humidityPct', 'organicFill', 'recyclableFill', 'hazardousFill',
+                         'lidOpen', 'lastSortedCategory', 'odorAlert', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidDevice(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       isValidDevice(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'room', 'espNodeIp', 'online', 'powerOn', 'activated',
+                         'batteryPct', 'charging', 'volumeLevel', 'supportsAudio', 'mode',
+                         'fanSpeed', 'uvSterilizer', 'aqi', 'pm25', 'vocIndex',
+                         'filterHealth', 'temperatureC', 'humidityPct', 'organicFill',
+                         'recyclableFill', 'hazardousFill', 'lidOpen',
+                         'lastSortedCategory', 'odorAlert', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(deviceId);
+    }
+
+    match /users/{userId}/alarms/{alarmId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(alarmId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(alarmId) &&
+                       incoming().keys().hasAll(['userId', 'timeHm', 'label', 'enabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'timeHm', 'label', 'enabled', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidAlarm(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(alarmId) &&
+                       isValidAlarm(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['timeHm', 'label', 'enabled', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(alarmId);
+    }
+
+    match /users/{userId}/anomalies/{anomalyId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(anomalyId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(anomalyId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'description', 'category', 'severity',
+                         'sourceDevice', 'azimuthDeg', 'aiSummary', 'actionTaken', 'acknowledged',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'description', 'category', 'severity',
+                         'sourceDevice', 'azimuthDeg', 'aiSummary', 'actionTaken', 'acknowledged',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidAnomaly(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(anomalyId) &&
+                       isValidAnomaly(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'aiSummary', 'actionTaken', 'acknowledged', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(anomalyId);
+    }
+
+    match /users/{userId}/aiLogs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'prompt', 'reply', 'actionSummary', 'voiceInput',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'prompt', 'reply', 'actionSummary', 'voiceInput',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidAiLog(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       isValidAiLog(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['reply', 'actionSummary', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+  }
+}
